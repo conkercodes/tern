@@ -162,6 +162,7 @@ versions (`src/changelog.rs`).
 
 #### iOS & Android
 
+- Scrolling and animations could stay at 60 Hz on Samsung phones with a 120 Hz display
 - Reopening Tern on a phone showed the computer's tab instead of the one you left
 - Tern kept graphics memory for what was out of sight when the phone ran short of memory, so the system could close it
 - Tapping Other in an omp question put the keyboard away instead of letting you type your answer

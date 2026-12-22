@@ -1136,10 +1136,28 @@ public final class StencilActivity extends NativeActivity {
     public void setPreferredRefreshRate(float hz) {
         Window window = getWindow();
         WindowManager.LayoutParams params = window.getAttributes();
-        if (params.preferredRefreshRate != hz) {
+        // Samsung's One UI leaves a window at 60 Hz with only a rate asked for;
+        // the mode itself, at the resolution shown, it honors.
+        int mode = displayMode(hz);
+        if (params.preferredRefreshRate != hz || params.preferredDisplayModeId != mode) {
             params.preferredRefreshRate = hz;
+            params.preferredDisplayModeId = mode;
             window.setAttributes(params);
         }
+    }
+
+    /** The display's mode at `hz` with the current resolution, 0 (no preference) without one. */
+    private int displayMode(float hz) {
+        android.view.Display display = getWindowManager().getDefaultDisplay();
+        android.view.Display.Mode current = display.getMode();
+        for (android.view.Display.Mode mode : display.getSupportedModes()) {
+            if (mode.getPhysicalWidth() == current.getPhysicalWidth()
+                    && mode.getPhysicalHeight() == current.getPhysicalHeight()
+                    && Math.abs(mode.getRefreshRate() - hz) < 0.5f) {
+                return mode.getModeId();
+            }
+        }
+        return 0;
     }
 
     /** Called by native code on the UI thread once the first native frame presented. */
